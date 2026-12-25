@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Carnet Japon</title>
+<meta name="claude:search" content="Planificateur de voyage au Japon en français. On filtre des restaurants notés sur Tabelog, boutiques de jeans, couteaux, montres, vintage de créateurs, musées, parcs, microbrasseries et bars à saké, puis on les place dans un itinéraire par jour. Une vue classe les suggestions selon la position, les goûts et les avis de locaux. Carte indigo piquée comme du denim, liens Google Maps, recherche web en direct. Guide de voyage, itinéraire, trip planner.">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1230);--ink:light-dark(#141c3f,#eef0fa);--soft:light-dark(#56607f,#aab3d6);--line:light-dark(#d5d9e8,#2c3767);--panel:light-dark(#eef0f8,#172048);--indigo:light-dark(#1e2c66,#19245a);--red:light-dark(#c9261c,#ff7a6e);--act:light-dark(#1e2c66,#eef0fa);--onact:light-dark(#fff,#141c3f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Kaku Gothic New","Hiragino Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:32px;font-weight:900;line-height:1.05}h2{font-size:24px;font-weight:900;line-height:1.15}h3{font-size:18px;font-weight:700;line-height:1.25}
+a{color:inherit;text-underline-offset:3px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--bg);padding:8px 12px;max-width:100%}
+input,select,textarea{width:100%}button{cursor:pointer;font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.pri{background:var(--act);color:var(--onact);border-color:var(--act)}
+[hidden]{display:none!important}
+header{background:var(--indigo);color:#fff;border-bottom:8px solid #fff;box-shadow:0 2px 0 #d8382d,0 5px 0 #fff}
+:root .wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:18px 10px}
+.resa{border-left:3px solid #ff5a4c;padding:4px 0 4px 12px;margin:12px 0}.resa a{display:inline-block;padding:6px 0}
+nav,.cities{display:flex;gap:4px;overflow-x:auto}
+nav button{font-size:15px!important;padding-inline:7px!important}.jp{font-size:15px;font-weight:400;color:var(--soft)}.loc{font-weight:700;font-size:15px;border-left:3px dashed var(--red);padding-left:10px}.links{display:flex;flex-wrap:wrap;gap:0 22px}.links a{padding-block:10px;font-weight:700}
+nav button,.cities button{background:none;border:0;color:#fff;border-radius:0;padding:8px 10px;border-bottom:3px solid transparent;flex:none}
+nav [aria-pressed=true],.cities [aria-pressed=true]{border-color:#ff7a6e}
+.cities button{font-size:18px}
+#map{display:block;width:100%;height:clamp(230px,38vw,370px)}
+#map g{cursor:pointer}#map text{fill:#fff;font-size:13px;font-weight:700;pointer-events:none;paint-order:stroke;stroke:var(--indigo);stroke-width:4px}#map circle+circle{stroke:var(--indigo);stroke-width:1.5}
+#map g:focus-visible{outline:2px solid #fff}
+.mapnote{font-size:13px;padding-bottom:12px;color:#d5dbf5}
+main{padding-block:24px 90px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button[aria-pressed=true]{background:var(--act);color:var(--onact);border-color:var(--act)}
+.chips small{font-size:13px;font-weight:400}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-block:14px}
+label{font-size:14px;color:var(--soft);display:grid;gap:3px}label>*{color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;margin-bottom:6px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));column-gap:36px}
+.card{border-top:1px solid var(--line);padding-block:16px;display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-content:start}
+.card>p,.card>.acts{grid-column:1/-1}
+.rate{font-size:24px;font-weight:900;line-height:1;text-align:right}.rate small{display:block;font-size:13px;font-weight:400;color:var(--soft);margin-top:3px}
+.meta{font-size:14px;color:var(--soft)}.warn{color:var(--red);font-weight:700;font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin-top:4px;font-size:15px}
+.acts a{padding-block:10px}
+.more{background:var(--panel);padding:20px;margin-top:28px;display:grid;gap:8px}
+.more ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 22px}.more li a{display:inline-block;padding-block:9px;font-weight:700}
+.trip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;margin-block:14px}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:4px 4px 12px}
+.strip button{flex:none;text-align:left;line-height:1.25}.strip small{display:block;font-weight:400;font-size:13px}
+.strip [aria-pressed=true]{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.cols{display:grid;gap:36px}@media(min-width:900px){.cols{grid-template-columns:3fr 2fr}}
+.stops{list-style:none;margin:0;padding:0}
+.stop{border-top:1px solid var(--line);padding-block:14px;display:grid;gap:4px}
+.stop .acts button{min-width:44px;padding:6px 10px;font-size:15px}
+.leg{border-left:3px dashed var(--red);margin-left:10px;padding:8px 14px;font-size:14px}
+.leg a{display:inline-block;padding-block:8px}
+.empty{background:var(--panel);padding:22px;margin-block:10px;display:grid;gap:10px;justify-items:start}
+form{display:grid;gap:12px;max-width:720px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+section+section{margin-top:40px}
+dialog{border:0;border-radius:10px;background:var(--bg);color:var(--ink);width:min(440px,calc(100vw - 32px));padding:20px;max-height:80vh;overflow:auto}
+dialog::backdrop{background:#0c1230b0}dialog div{display:grid;gap:8px;margin-top:14px}dialog button{text-align:left}
+#toast{position:fixed;left:16px;right:16px;bottom:18px;margin:auto;width:fit-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;display:flex;gap:14px;align-items:center;z-index:5}
+#toast button{background:none;border:0;text-decoration:underline}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><h1>Carnet Japon</h1><nav aria-label="Vues" id="nav"><button data-v="explorer">Explorer</button><button data-v="proche">Près de moi</button><button data-v="itineraire">Itinéraire</button><button data-v="recherche">Recherche</button></nav></div>
+ <div id="maparea"><div class="cities" id="cities"></div>
+ <svg id="map" role="group" aria-label="Quartiers et nombre d'adresses"></svg>
+ <p class="mapnote" id="mapnote"></p></div>
+</div></header>
+<main class="wrap">
+<div id="explorer">
+ <div class="chips" id="cats"></div>
+ <div class="filters">
+  <label>Mot-clé<input id="f-q" type="search" placeholder="yakitori, Margiela…"></label>
+  <label>Quartier<select id="f-area"></select></label>
+  <label>Note Tabelog<select id="f-min"><option value="0">Toutes</option><option value="3.5">3,5 et plus</option><option value="3.7">3,7 et plus</option><option value="4">4,0 et plus</option></select></label>
+  <label>Budget du soir<select id="f-bud"><option value="0">Tous</option><option value="3000">Moins de 3 000 ¥</option><option value="6000">Moins de 6 000 ¥</option><option value="10000">Moins de 10 000 ¥</option><option value="20000">Moins de 20 000 ¥</option></select></label>
+  <label>Pas fermé le<select id="f-day"><option value="">Peu importe</option><option value="1">Lundi</option><option value="2">Mardi</option><option value="3">Mercredi</option><option value="4">Jeudi</option><option value="5">Vendredi</option><option value="6">Samedi</option><option value="0">Dimanche</option></select></label>
+  <label>Trier par<select id="f-sort"><option value="pour">Pour toi</option><option value="note">Meilleure note</option><option value="local">Avis de locaux</option><option value="prix">Budget</option><option value="quartier">Quartier</option></select></label>
+ </div>
+ <div class="bar"><h2 id="count"></h2><button id="reset">Effacer les filtres</button></div>
+ <div class="list" id="list"></div>
+ <div class="more" id="more"></div>
+</div>
+<div id="proche" hidden>
+ <section><h2>Autour de quel endroit?</h2>
+ <div id="live-b" hidden style="margin-top:12px"><button class="pri" id="live">Suivre ma position en direct</button><p id="live-m" role="status" class="meta" style="margin-top:8px">Ta position reste sur cet appareil.</p></div>
+ <form id="pos" style="margin-top:12px"><div class="two"><label>Position copiée de Google Maps<input id="pos-t" placeholder="35.6595, 139.7005" autocomplete="off"></label><label>Ou un quartier<select id="pos-a"></select></label></div>
+ <p class="meta">Dans Google Maps, appuie longuement sur ton point bleu, copie les coordonnées, puis colle-les ici. Elles restent sur cet appareil.</p>
+ <button class="pri">Utiliser cette position</button></form><p id="pos-m" role="status" class="warn"></p></section>
+ <section style="margin-top:28px"><h2>Mes goûts</h2><p class="meta" style="margin-block:4px 10px">Touche une catégorie pour passer de j'aime à j'adore, puis à non merci. Pour les restaurants, l'ambiance compte d'abord : petites places de quartier, comptoirs, bars à vin et izakayas montent ; les tables très chères descendent. L'ambiance est déduite du type d'adresse et du prix.</p><div class="chips" id="tastes"></div>
+ <label style="margin-top:12px;max-width:720px">En mots, pour la recherche web<input id="taste-t" maxlength="300"></label></section>
+ <section style="margin-top:28px"><div class="bar"><h2 id="near-h"></h2><div class="bar"><label>Rayon<select id="near-r"><option value="1">1 km</option><option value="2">2 km</option><option value="4">4 km</option><option value="8">8 km</option></select></label><label>Jour<select id="near-o"><option value="1">Pas fermé aujourd'hui</option><option value="0">Tous les jours</option></select></label></div></div>
+ <p class="meta">Distances à vol d'oiseau. Position exacte quand OpenStreetMap la connaît, sinon centre du quartier. © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs d'OpenStreetMap</a>.</p><div class="list" id="near-l"></div></section>
+ <section style="margin-top:28px"><h2>Demander aux sources locales</h2><p style="margin-block:6px 12px">Claude cherche en japonais, dans les blogues, les magazines et Tabelog, des adresses proches qui collent à tes goûts.</p><button class="pri" id="local-go">Chercher des avis de locaux</button><p id="local-m" role="status" style="margin-block:12px"></p><div class="list" id="found2"></div></section>
+ <section class="more"><h3>Avec ta position en direct</h3><p>Ces recherches en japonais s'ouvrent dans Google Maps, qui utilise la position de ton cell.</p><div class="links" id="jp"></div></section>
+</div>
+<div id="itineraire" hidden></div>
+<div id="recherche" hidden>
+ <section><h2>Trouver d'autres adresses</h2>
+ <p style="margin-block:8px 14px">Claude cherche sur le web et propose des lieux que tu peux garder. Vérifie toujours l'horaire avant d'y aller.</p>
+ <form id="ask"><label>Ce que tu cherches<input id="ask-q" required placeholder="Boutique de vintage Yohji Yamamoto"></label>
+ <label>Ville<select id="ask-city"></select></label><button class="pri" id="ask-go">Chercher sur le web</button></form>
+ <p id="ask-msg" role="status" style="margin-block:12px"></p><div class="list" id="found"></div></section>
+ <section><h2>Ajouter ma propre adresse</h2>
+ <form id="own" style="margin-top:14px"><div class="two"><label>Nom<input id="own-n" required maxlength="80"></label><label>Catégorie<select id="own-c"></select></label><label>Ville<select id="own-city"></select></label><label>Quartier ou adresse<input id="own-ad" maxlength="160"></label></div>
+ <label>Lien (facultatif)<input id="own-url" type="url" placeholder="https://"></label><label>Note<input id="own-d" maxlength="200"></label><button class="pri">Ajouter à mes lieux</button></form></section>
+</div>
+</main>
+<dialog id="dlg" aria-labelledby="dlg-t"><h2 id="dlg-t"></h2><div id="dlg-b"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="data.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const CATS={resto:"Restaurants",jeans:"Jeans",couteau:"Couteaux",vintage:"Vintage de créateurs",montre:"Montres vintage et microbrands",biere:"Bière artisanale",sake:"Bars à saké",musee:"Musées",parc:"Parcs"};
+const HOME=location.href.split("#")[0];
+const CITIES=["Tokyo","Kyoto","Osaka","Okayama","Hokkaido"], JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+const LINES={Tokyo:["Ligne Yamanote",1,[[35.7138,139.777],[35.6984,139.7731],[35.6812,139.7671],[35.6663,139.7583],[35.6554,139.7571],[35.6285,139.7388],[35.6197,139.7286],[35.6262,139.7236],[35.634,139.7158],[35.6467,139.7101],[35.659,139.7016],[35.6702,139.7027],[35.6896,139.7006],[35.7128,139.7038],[35.7212,139.7066],[35.7295,139.7109],[35.7317,139.7289],[35.7365,139.747],[35.7381,139.7608],[35.7278,139.771]]],
+Osaka:["Ligne circulaire d'Osaka",1,[[34.7025,135.4959],[34.705,135.5123],[34.6966,135.5341],[34.6815,135.5341],[34.6653,135.53],[34.6473,135.514],[34.6501,135.5013],[34.6656,135.479],[34.6695,135.4625],[34.6828,135.4662],[34.6972,135.4865]]],
+Kyoto:["Rivière Kamo",0,[[35.0505,135.7615],[35.03,135.772],[35.009,135.7712],[35.0037,135.771],[34.9958,135.7675],[34.985,135.7655],[34.973,135.76]]],
+Okayama:["Direction de Kojima",0,[[34.6657,133.918],[34.596,133.845],[34.464,133.808]]],
+Hokkaido:["De Chitose à Niseko, par Sapporo et Otaru",0,[[42.788,141.68],[43.0687,141.3508],[43.1977,140.9937],[42.9017,140.7587]]]};
+const FAR={kichi:"←",asagaya:"←",jiyu:"↓",sakai:"↓",fushimi:"↓"};
+const TBL={Tokyo:"tokyo",Kyoto:"kyoto",Osaka:"osaka",Okayama:"okayama",Hokkaido:"hokkaido"};
+const MAPSQ={jeans:"selvedge denim shop",couteau:"kitchen knife shop",vintage:"designer archive vintage clothing",montre:"vintage watch shop",biere:"craft beer brewery taproom",sake:"sake bar",musee:"museum",parc:"garden park",resto:"izakaya"};
+let st={v:"explorer",city:"Tokyo",cats:[],area:"",q:"",min:"0",bud:"0",wd:"",sort:"pour",day:1};
+try{Object.assign(st,JSON.parse(localStorage.getItem("cj-ui")||"{}"))}catch{}
+if(!st.v2){st.v2=1;st.sort="pour"}
+const D={stops:{},own:{},trip:{}}; let db=null, mode="wait", found=[], shown=40;
+const keepUI=()=>{try{localStorage.setItem("cj-ui",JSON.stringify(st))}catch{}};
+const trip=()=>({start:"",n:14,cities:{},...(D.trip.main||{})});
+const cityOf=d=>trip().cities[d]||(d<=6?"Tokyo":d<=10?"Kyoto":d==11?"Okayama":"Osaka");
+const dateOf=d=>{const s=trip().start;if(!/^\d{4}-\d\d-\d\d$/.test(s))return null;const[y,m,j]=s.split("-").map(Number);return new Date(y,m-1,j+d-1)};
+const all=()=>[...PLACES,...Object.entries(D.own).map(([id,o])=>{const cy=CITIES.includes(o.city)?o.city:"Tokyo",t=(o.ad||"").toLowerCase();
+ const a=Object.keys(AREAS).find(k=>AREAS[k][0]==cy&&t.includes(AREAS[k][1].toLowerCase()))||"";
+ return{id,a,cy,c:CATS[o.c]?o.c:"resto",n:o.n||"",d:o.d||"",ad:o.ad||"",h:"",f:[],s:"own",url:o.url||"",own:1}})];
+const by=id=>all().find(p=>p.id==id);
+const cy=p=>p.a?AREAS[p.a][0]:p.cy, an=p=>p.a?AREAS[p.a][1]:(p.ad||p.cy);
+const mq=p=>[p.j||p.n,p.ad||(p.a?AREAS[p.a][1]:""),cy(p),"Japan"].filter(Boolean).join(", ");
+const gm=p=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mq(p));
+const dir=(a,b)=>"https://www.google.com/maps/dir/?api=1&travelmode=transit&origin="+encodeURIComponent(mq(a))+"&destination="+encodeURIComponent(mq(b));
+const km=(p,q)=>{if(!p.a||!q.a)return null;const[,,a,b]=AREAS[p.a],[,,c,d]=AREAS[q.a];return Math.hypot((a-c)*111,(b-d)*111*Math.cos(a*Math.PI/180))};
+const DEF="Restaurants authentiques et discrets, produits et recettes de qualité, reconnus par les Japonais, pas les adresses popularisées par les influenceurs. Ambiance de quartier décontractée et conviviale : comptoir, bar à vin, petits plats. Jeans japonais, couteaux, vêtements vintage haut de gamme, montres vintage Omega, Cartier et Seiko, microbrands horlogers comme Unimatic, microbrasseries, bars à saké, musées et parcs";
+const gouts=()=>({w:{},t:DEF,...(D.trip.gouts||{})}), LV=["non merci","j'aime","j'adore"], wt=k=>gouts().w[k]??1;
+// Le vibe d'abord : petites places de quartier et savoir-faire montent, tables très chères descendent
+const auth=p=>p.c!="resto"?(p.vq?.3:0)+(p.mk||0)*.25+(p.c=="montre"&&p.w?.2:0):(p.lv==2?.6:0)+(p.vq?.7:0)+(p.vb?.3:0)+(/izakaya|yakitori|soba|oden|tonkatsu|anguille|saison|poisson/i.test(p.d)?.3:0)-(/hamburger/i.test(p.d)?.8:0)-(p.lo>=30000?2.2:p.lo>=15000?1.2:0);
+const pour=p=>auth(p)+(p.lv||0)*.25+(p.r||3.4);
+const JP={resto:"老舗 居酒屋 地元",jeans:"セルビッジ デニム 専門店",couteau:"包丁 専門店",vintage:"デザイナーズ アーカイブ 古着",montre:"アンティーク 腕時計 専門店",biere:"クラフトビール 醸造所",sake:"角打ち 日本酒",musee:"美術館",parc:"庭園"};
+const nf=(x,d=0)=>x.toLocaleString("fr-CA",{minimumFractionDigits:d,maximumFractionDigits:d});
+const link=(u,t)=>/^https?:\/\//.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:"";
+
+let tt;function toast(m,undo){clearTimeout(tt);$("toast").innerHTML=`<span>${esc(m)}</span>`;if(undo){const b=document.createElement("button");b.textContent="Annuler";b.onclick=()=>{$("toast").hidden=true;undo()};$("toast").append(b)}$("toast").hidden=false;tt=setTimeout(()=>$("toast").hidden=true,6000)}
+// Sauvegarde : un document par lieu, écritures à la file
+let chain=Promise.resolve();
+function put(col,id,val){
+ if(mode=="wait"){toast("Ta sauvegarde se charge encore. Réessaie dans un instant.");return false}
+ const old=D[col][id]; if(val)D[col][id]=val;else delete D[col][id]; draw();
+ if(mode=="local"){try{localStorage.setItem("cj-data",JSON.stringify(D))}catch{}return true}
+ chain=chain.then(()=>val?db.doc(col+"/"+id).set(val):db.doc(col+"/"+id).delete()).catch(()=>{if(old)D[col][id]=old;else delete D[col][id];draw();toast("Changement non sauvegardé. Vérifie ta connexion et réessaie.")});
+ return true}
+function goLocal(){try{Object.assign(D,JSON.parse(localStorage.getItem("cj-data")||"{}"))}catch{}mode="local";draw()}
+async function boot(){
+ if(!self.claude?.use)return goLocal();
+ const slow=setTimeout(()=>{if(mode=="wait")toast("La sauvegarde tarde à répondre. Tu peux explorer en attendant.")},10000);
+ try{db=await claude.use("db")}catch{}
+ if(!db){clearTimeout(slow);return goLocal()}
+ const ready=new Set();
+ for(const c of["stops","own","trip"])db.collection(c).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]={...d.data()});D[c]=o;
+  if(!s.metadata?.fromCache)ready.add(c); if(ready.size==3&&mode=="wait"){mode="db";clearTimeout(slow)}
+  if(!document.activeElement?.matches?.("#itineraire textarea"))draw()},()=>toast("Impossible de lire ta sauvegarde. Recharge la page."));
+}
+const stopsOf=d=>Object.entries(D.stops).filter(([id,s])=>s.day==d&&by(id)).sort((a,b)=>a[1].ord-b[1].ord).map(([id,s])=>({p:by(id),s}));
+function place(id,day){const l=stopsOf(day).filter(x=>x.p.id!=id),o=D.stops[id];
+ if(put("stops",id,{day,ord:l.length?l[l.length-1].s.ord+1:1,note:o?.note||""}))toast(day?`Ajouté au jour ${day}`:"Gardé dans « À placer »",()=>put("stops",id,o||null))}
+
+function card(p){const s=D.stops[p.id],src=p.own?null:SRC[p.s];
+ const bits=[an(p),CATS[p.c]]; if(p.lo)bits.push(`${nf(p.lo)} à ${nf(p.hi)}\u00a0¥`);
+ const inf=[p.ad&&p.a?p.ad:"",p.h,p.f.length?"Fermé "+p.f.map(x=>JOURS[x]).join(", "):""].filter(Boolean).join(". ");
+ return `<article class="card"><h3>${esc(p.n)}${p.j&&p.j!=p.n?` <span class="jp">${esc(p.j)}</span>`:""}</h3>${p.r?`<div class="rate">${nf(p.r,2)}<small>${p.v?nf(p.v)+" avis":"Tabelog"}</small></div>`:"<span></span>"}
+ <p class="meta">${esc(bits.join(", "))}</p><p>${esc(p.d)}</p>${p.vb?`<p><b>${esc(p.vb)}</b></p>`:""}${p.w?`<p class="loc">${esc(p.w)}</p>`:""}${inf?`<p class="meta">${esc(inf)}</p>`:""}
+ <div class="acts"><button data-add="${esc(p.id)}" ${s?"":'class="pri"'}>${s?(s.day?"Jour "+s.day:"À placer"):"Ajouter"}</button>${link(gm(p),"Google Maps")}${p.own?link(p.url,"Site"):p.url?link(p.url,"Tabelog"):""}${src&&p.s!="tb"?(src[1]?link(src[1],"Source : "+esc(src[0])):`<span class="meta">${esc(src[0])}</span>`):""}</div></article>`}
+function match(p,skipArea){const q=st.q.trim().toLowerCase();return cy(p)==st.city&&(!st.vibe||p.vq)&&(!st.cats.length||st.cats.includes(p.c))&&(skipArea||!st.area||p.a==st.area)&&(!+st.min||p.r>=+st.min)&&(!+st.bud||(p.lo&&p.lo<+st.bud))&&(st.wd===""||!p.f.includes(+st.wd))&&(!q||[p.n,p.j||"",p.d,an(p),p.ad,CATS[p.c]].join(" ").toLowerCase().includes(q))}
+function drawMap(){
+ const svg=$("map"),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+ const ks=Object.keys(AREAS).filter(k=>AREAS[k][0]==st.city),L=LINES[st.city],c=Math.cos(35.2*Math.PI/180);
+ const pts=[...ks.filter(k=>!FAR[k]).map(k=>AREAS[k].slice(2)),...L[2]],la=pts.map(p=>p[0]),lo=pts.map(p=>p[1]*c);
+ const y0=Math.max(...la),y1=Math.min(...la),x0=Math.min(...lo),x1=Math.max(...lo),P=34,k=Math.min((W-2*P)/(x1-x0),(H-2*P)/(y0-y1));
+ const X=o=>Math.max(16,Math.min(W-16,W/2+(o*c-(x0+x1)/2)*k)),Y=a=>Math.max(16,Math.min(H-20,H/2-(a-(y0+y1)/2)*k));
+ const n={};all().filter(p=>match(p,1)).forEach(p=>n[p.a]=(n[p.a]||0)+1);
+ const line=L[2].map(p=>X(p[1]).toFixed(1)+","+Y(p[0]).toFixed(1)).join(" ");
+ const items=ks.map(a=>({a,x:X(AREAS[a][3]),y:Y(AREAS[a][2]),n:n[a]||0,t:AREAS[a][1]+(FAR[a]?" "+FAR[a]:"")})).sort((a,b)=>(b.a==st.area)-(a.a==st.area)||b.n-a.n);
+ const box=items.map(i=>({l:i.x-6,r:i.x+6,t:i.y-6,b:i.y+6,o:i,d:1})),hit=b=>b.l<2||b.r>W-2||b.t<0||b.b>H||box.some(q=>q.o!=b.o&&!(q.d&&b.o.n>5)&&b.l<q.r&&b.r>q.l&&b.t<q.b&&b.b>q.t);
+ items.forEach(i=>{i.R=i.n?(W<600?3.5:5)+Math.sqrt(i.n)*(W<600?1.7:2.6):3;if(!i.n&&i.a!=st.area)return;const w=i.t.length*7.4;
+  for(const[dx,dy,an]of[[i.R+5,5,"start"],[-i.R-5,5,"end"],[0,-i.R-6,"middle"],[0,i.R+15,"middle"]]){const l=an=="start"?i.x+dx:an=="end"?i.x+dx-w:i.x-w/2,b={l,r:l+w,t:i.y+dy-13,b:i.y+dy+3,o:i};if(!hit(b)){box.push(b);i.L=[i.x+dx,i.y+dy,an];break}}});
+ svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+ svg.innerHTML=`<${L[1]?"polygon":"polyline"} points="${line}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="9 6" stroke-linejoin="round" opacity=".6"/>`+
+ items.slice().reverse().map(i=>`<g data-a="${i.a}" ${i.n?`tabindex="0" role="button" aria-pressed="${i.a==st.area}" aria-label="${esc(i.t)}, ${i.n} adresses"`:""}><circle cx="${i.x}" cy="${i.y}" r="16" fill="transparent"/><circle cx="${i.x}" cy="${i.y}" r="${i.R}" fill="${i.a==st.area?"#ff5a4c":i.n?"#fff":"#8d9ad0"}"/>${i.L?`<text x="${i.L[0]}" y="${i.L[1]}" text-anchor="${i.L[2]}">${esc(i.t)}</text>`:""}</g>`).join("");
+ $("mapnote").textContent=`Pointillé : ${L[0].charAt(0).toLowerCase()+L[0].slice(1)}. Touche un quartier pour filtrer. Positions approximatives.`}
+function drawExplorer(){
+ $("cities").innerHTML=CITIES.map(c=>`<button data-c="${c}" aria-pressed="${c==st.city}">${c}</button>`).join("");
+ const pool=all().filter(p=>cy(p)==st.city);
+ $("cats").innerHTML=Object.entries(CATS).map(([k,t])=>{const n=pool.filter(p=>p.c==k).length;return`<button data-k="${k}" aria-pressed="${st.cats.includes(k)}">${t} <small>${n}</small></button>`}).join("")+`<button id="vibe" aria-pressed="${!!st.vibe}">Vibe de quartier <small>${pool.filter(p=>p.vq).length}</small></button>`;
+ $("f-area").innerHTML='<option value="">Tous</option>'+Object.entries(AREAS).filter(([k,a])=>a[0]==st.city&&pool.some(p=>p.a==k)).sort((a,b)=>a[1][1].localeCompare(b[1][1])).map(([k,a])=>`<option value="${k}">${esc(a[1])}</option>`).join("");
+ for(const[i,k]of[["f-area","area"],["f-min","min"],["f-bud","bud"],["f-day","wd"],["f-sort","sort"]])$(i).value=st[k];
+ if(document.activeElement!=$("f-q"))$("f-q").value=st.q;
+ const l=pool.filter(p=>match(p));
+ l.sort(st.sort=="pour"?(a,b)=>pour(b)-pour(a):st.sort=="local"?(a,b)=>(b.lv||0)-(a.lv||0)||(b.r||0)-(a.r||0):st.sort=="prix"?(a,b)=>(a.lo||1e9)-(b.lo||1e9)||a.n.localeCompare(b.n):st.sort=="quartier"?(a,b)=>an(a).localeCompare(an(b))||(b.r||0)-(a.r||0):(a,b)=>(b.r||0)-(a.r||0));
+ $("count").textContent=l.length==1?"1 adresse":l.length+" adresses";
+ $("list").innerHTML=l.slice(0,shown).map(card).join("")+(l.length>shown?'<button id="plus">Afficher la suite</button>':"")||`<div class="empty"><h3>Rien avec ces filtres</h3><p>Retire un filtre, ou lance une recherche web.</p><button data-go="recherche">Ouvrir la recherche</button></div>`;
+ const u=`https://tabelog.com/en/${TBL[st.city]}/rstLst/`,g=st.cats.length?st.cats:["jeans","couteau","vintage","montre","biere"];
+ $("more").innerHTML=`<h3>Continuer ailleurs, à ${st.city}</h3><p>Listes Tabelog triées par note, à jour au moment où tu les ouvres.</p><ul><li>${link(u+"cond08-01-00/RC21/?SrtT=rt","Izakayas cachés")}</li><li>${link(u+"cond08-01-00/?SrtT=rt","Tous les restaurants cachés")}</li><li>${link(u+"BC0106/?SrtT=rt","Bars à saké")}</li>${g.map(k=>`<li>${link("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(MAPSQ[k]+" "+st.city+" Japan"),CATS[k]+" sur Google Maps")}</li>`).join("")}</ul>`;
+ drawMap()}
+const here=()=>{const p=st.pos;return p?.a&&AREAS[p.a]?{la:AREAS[p.a][2],lo:AREAS[p.a][3],t:AREAS[p.a][1]+", "+AREAS[p.a][0]}:p?.la?{...p,t:p.live?"toi, en direct":"ta position"}:null};
+const dist=(h,p)=>{if(!p.a)return null;const[a,b]=p.xy||AREAS[p.a].slice(2);return Math.hypot((a-h.la)*111,(b-h.lo)*111*Math.cos(a*Math.PI/180))};
+function parsePos(s){let m=s.match(/(\d+)°\s*(\d+)['′]\s*([\d.]+)["″]\s*N[\s,]*(\d+)°\s*(\d+)['′]\s*([\d.]+)["″]\s*E/i),la,lo;
+ if(m){la=+m[1]+m[2]/60+m[3]/3600;lo=+m[4]+m[5]/60+m[6]/3600}
+ else if(m=s.match(/!3d(\d+\.\d+)!4d(\d+\.\d+)/)||s.match(/(\d+\.\d+)\s*[,; ]\s*(\d+\.\d+)/)){la=+m[1];lo=+m[2]}
+ else if(m=s.match(/(\d{2}),(\d{3,})\s*[,; ]\s*(\d{3}),(\d{3,})/)){la=+(m[1]+"."+m[2]);lo=+(m[3]+"."+m[4])}
+ return la>24&&la<46&&lo>122&&lo<146?{la,lo}:null}
+const jpDay=()=>["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Tokyo",weekday:"short"}).format(new Date()));
+function rank(){const h=here();if(!h)return[];const R=+(st.rad||2),today=jpDay(),kept={};Object.keys(D.stops).forEach(id=>{const p=by(id);if(p)kept[p.c]=(kept[p.c]||0)+1});
+ const l=all().filter(p=>!D.stops[p.id]&&wt(p.c)>0&&!(st.near0!=="0"&&p.f.includes(today))).map(p=>({p,k:dist(h,p)})).filter(x=>x.k!=null&&x.k<=R).map(x=>({...x,s:wt(x.p.c)*1.2+[0,.7,1.3,2][x.p.lv||0]+(x.p.r?Math.min(1,(x.p.r-3.4)*1.5):0)+auth(x.p)+Math.min(.6,(kept[x.p.c]||0)*.15)-2*x.k/R}));
+ const o=[],n={};while(l.length&&o.length<24){let b=0;const v=x=>x.s-(n[x.p.c]||0)*.8;l.forEach((x,i)=>{if(v(x)>v(l[b]))b=i});const x=l.splice(b,1)[0];n[x.p.c]=(n[x.p.c]||0)+1;o.push(x)}return o}
+function drawNear(){
+ const h=here(),g=gouts();$("pos-a").innerHTML='<option value="">Choisir</option>'+CITIES.map(c=>`<optgroup label="${c}">${Object.entries(AREAS).filter(a=>a[1][0]==c).sort((a,b)=>a[1][1].localeCompare(b[1][1])).map(([k,a])=>`<option value="${k}">${esc(a[1])}</option>`).join("")}</optgroup>`).join("");$("pos-a").value=st.pos?.a||"";
+ $("tastes").innerHTML=Object.entries(CATS).map(([k,t])=>`<button data-t="${k}" aria-pressed="${wt(k)==2}" ${wt(k)?"":'style="opacity:.6"'}>${t} <small>${LV[wt(k)]}</small></button>`).join("");
+ if(document.activeElement!=$("taste-t"))$("taste-t").value=g.t;
+ $("near-r").value=st.rad||"2";$("near-o").value=st.near0||"1";
+ const l=rank();$("near-h").textContent=h?`Pour toi, près de ${h.t}`:"Pour toi, près d'ici";
+ $("near-l").innerHTML=!h?'<div class="empty"><p>Choisis une position pour voir tes suggestions.</p></div>':l.length?l.map(x=>card(x.p).replace('<p class="meta">',`<p class="meta"><b>${x.k<.3?"À deux pas":(x.p.xy?"À ":"Environ ")+nf(x.k,1)+" km"}</b>, `)).join(""):'<div class="empty"><h3>Rien dans ce rayon</h3><p>Agrandis le rayon, ou demande aux sources locales.</p></div>';
+ $("jp").innerHTML=Object.entries(JP).filter(([k])=>wt(k)).map(([k,q])=>link("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q),CATS[k])).join("");
+ drawFound()}
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const closed=(p,d)=>!!d&&(p.f.includes(d.getDay())||!!p.x&&iso(d)>=p.x[0]&&iso(d)<=p.x[1]);
+const ny=x=>x&&((x.getMonth()==11&&x.getDate()>=28)||(x.getMonth()==0&&x.getDate()<=4));
+function drawPlan(){
+ const t=trip(),n=t.n; if(st.day>n)st.day=n; const d=st.day,l=stopsOf(d),dt=dateOf(d),un=stopsOf(0);
+ const lost=Object.entries(D.stops).filter(([id,s])=>s.day>n&&by(id)).map(([id,s])=>({p:by(id),s}));
+ const row=({p,s},i,L,plan)=>{const shut=plan&&closed(p,dt),nx=plan&&L[i+1]?.p,k=nx&&km(p,nx);
+ return`<li class="stop"><h3>${esc(p.n)}</h3><p class="meta">${esc([an(p),CATS[p.c],p.h].filter(Boolean).join(", "))}</p>${shut?`<p class="warn">Fermé ce jour-là</p>`:""}
+ ${plan?`<label>Note<textarea rows="1" id="note-${esc(p.id)}" data-note="${esc(p.id)}" maxlength="500" placeholder="Réservation, heure…">${esc(s.note)}</textarea></label>`:""}
+ <div class="acts">${plan?`<button data-up="${esc(p.id)}" aria-label="Monter ${esc(p.n)}" ${i?"":"disabled"}>↑</button><button data-down="${esc(p.id)}" aria-label="Descendre ${esc(p.n)}" ${L[i+1]?"":"disabled"}>↓</button>`:""}<button data-add="${esc(p.id)}">${plan?"Déplacer":"Placer"}</button><button data-del="${esc(p.id)}">Retirer</button>${link(gm(p),"Google Maps")}</div></li>${nx?`<li class="leg">${k==null?"":k<.05?"Même quartier. ":`Environ ${nf(k,1)} km à vol d'oiseau. `}${link(dir(p,nx),"Trajet dans Google Maps")}</li>`:""}`};
+ $("itineraire").innerHTML=`<h2>Mon itinéraire</h2>
+ <div class="trip"><label>Date d'arrivée<input type="date" id="t-start" value="${esc(t.start)}"></label><label>Nombre de jours<input type="number" id="t-n" min="1" max="60" value="${n}"></label><button id="csv">Exporter pour My Maps</button><button id="copy">Copier l'itinéraire</button>${mode=="db"?'<button id="save-out">Copier ma sauvegarde</button>':mode=="local"?'<button id="save-in">Coller une sauvegarde</button>':""}</div>
+ <div class="strip">${Array.from({length:n},(_,i)=>{const x=dateOf(i+1),c=stopsOf(i+1).length;return`<button data-d="${i+1}" aria-pressed="${i+1==d}">${x?x.toLocaleDateString("fr-CA",{weekday:"short",day:"numeric",month:"short"}):"Jour "+(i+1)}<small>${cityOf(i+1)}${c?", "+c:""}</small></button>`}).join("")}</div>
+ <div class="cols"><section><div class="bar"><h2>Jour ${d}${dt?", "+dt.toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long"}):""}</h2><label>Ville<select id="t-city">${CITIES.map(c=>`<option ${c==cityOf(d)?"selected":""}>${c}</option>`).join("")}</select></label></div>
+ ${(t.resa?.[d]||[]).map(x=>`<div class="resa"><b>${esc(x.t)}</b><p class="meta">${esc(x.d)}</p>${x.m?link("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(x.m),"Google Maps"):""}</div>`).join("")}${ny(dt)?`<p class="warn">Période du Nouvel An : beaucoup de restaurants, boutiques et musées ferment. Confirme l'ouverture avant d'y aller.</p>`:""}
+ ${l.length?`<ul class="stops">${l.map((x,i)=>row(x,i,l,1)).join("")}</ul>`:`<div class="empty"><h3>Journée libre à ${cityOf(d)}</h3><p>Compose une journée équilibrée avec des lieux proches les uns des autres, puis ajuste-la.</p></div>`}
+ <div class="acts"><button class="pri" id="compose">${l.length?"Compléter la journée":"Composer ma journée"}</button><button data-go="explorer">Explorer ${cityOf(d)}</button>${l.length>2?'<button id="near">Réduire les trajets</button>':""}</div></section>
+ <section style="margin-top:0"><h2>À placer</h2>${un.length+lost.length?`<ul class="stops">${[...un,...lost].map((x,i,L)=>row(x,i,L,0)).join("")}</ul>`:'<p style="margin-top:10px">Les adresses gardées sans jour précis apparaîtront ici.</p>'}</section></div>`;
+ const sp=document.querySelector(".strip"),ab=sp.querySelector("[aria-pressed=true]");if(ab)sp.scrollLeft=ab.offsetLeft-sp.offsetLeft-70}
+function draw(){
+ for(const v of["explorer","proche","itineraire","recherche"])$(v).hidden=v!=st.v;
+ $("maparea").hidden=st.v!="explorer";
+ $("nav").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==st.v));
+ st.v=="explorer"?drawExplorer():st.v=="proche"?drawNear():st.v=="itineraire"?drawPlan():drawFound(); keepUI()}
+function go(v){st.v=v;history.replaceState?.(null,"","#"+v);draw();scrollTo(0,0)}
+function ask(id){const p=by(id);if(!p)return;const s=D.stops[id];$("dlg-t").textContent=p.n;
+ $("dlg-b").innerHTML=`<button data-to="0">À placer plus tard</button>`+Array.from({length:trip().n},(_,i)=>i+1).sort((a,b)=>(cityOf(b)==cy(p))-(cityOf(a)==cy(p))||a-b).map(d=>{const x=dateOf(d),c=closed(p,x);return`<button data-to="${d}">Jour ${d}, ${cityOf(d)}${x?", "+x.toLocaleDateString("fr-CA",{weekday:"short",day:"numeric",month:"short"}):""}${c?' <span class="warn">fermé</span>':""}</button>`}).join("")+(s?'<button data-to="x">Retirer</button>':"")+'<button data-to="">Fermer</button>';
+ $("dlg-b").onclick=e=>{const b=e.target.closest("[data-to]");if(!b)return;$("dlg").close();const v=b.dataset.to;if(v=="x")remove(id);else if(v!=="")place(id,+v)};$("dlg").showModal()}
+function remove(id){const o=D.stops[id];if(put("stops",id,null))toast("Retiré",()=>put("stops",id,o))}
+function move(id,k){const l=stopsOf(st.day),i=l.findIndex(x=>x.p.id==id),j=i+k;if(!l[j])return;[l[i],l[j]]=[l[j],l[i]];reorder(l)}
+function reorder(l){l.forEach((x,i)=>{if(x.s.ord!=i+1)put("stops",x.p.id,{...D.stops[x.p.id],ord:i+1})})}
+function compose(){
+ if(mode=="wait")return put();const d=st.day,c=cityOf(d),dt=dateOf(d),have=stopsOf(d).map(x=>x.p);
+ const free=all().filter(p=>cy(p)==c&&p.a&&!D.stops[p.id]&&!closed(p,dt)&&!(p.lo>=20000));
+ const slots=[["musee","parc"],["jeans","couteau","vintage"],["jeans","couteau","vintage"],["resto"],["biere","sake"]].map(s=>s[0]=="jeans"?[...s,"montre"]:s),add=[];
+ let seed=have[0]||free.filter(p=>p.c=="resto").map(p=>[p,pour(p)+.05*free.filter(q=>km(p,q)<2).length]).sort((a,b)=>b[1]-a[1])[0]?.[0]||free[0];
+ const used=[...have];
+ for(const s of slots){const i=used.findIndex(p=>s.includes(p.c)&&!p.done);if(i>-1){used.splice(i,1);continue}
+  const kinds=add.map(p=>p.c),b=free.filter(p=>s.includes(p.c)&&!add.includes(p)).sort((a,b)=>(km(seed,a)+(kinds.includes(a.c)?2:0)-pour(a))-(km(seed,b)+(kinds.includes(b.c)?2:0)-pour(b)))[0];if(b)add.push(b)}
+ if(!add.length)return toast("La journée a déjà un lieu de chaque type.");
+ const rank={parc:0,musee:1,couteau:2,jeans:3,montre:3.5,vintage:4,resto:5,biere:6,sake:7},l=[...have,...add].sort((a,b)=>have.length?0:rank[a.c]-rank[b.c]);
+ l.forEach((p,i)=>put("stops",p.id,{note:"",...D.stops[p.id],day:d,ord:i+1}));
+ toast(add.length+(add.length>1?" lieux ajoutés":" lieu ajouté"),()=>add.forEach(p=>put("stops",p.id,null)))}
+function near(){const l=stopsOf(st.day),o=[l.shift()];while(l.length){const c=o[o.length-1].p;let b=0;l.forEach((x,i)=>{if((km(c,x.p)??99)<(km(c,l[b].p)??99))b=i});o.push(l.splice(b,1)[0])}reorder(o);toast("Ordre refait selon la distance. Vérifie les horaires.")}
+async function csv(){
+ const c=v=>{v=String(v??"");if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},ps=Object.entries(D.stops).filter(([id])=>by(id)).sort((a,b)=>a[1].day-b[1].day||a[1].ord-b[1].ord);
+ const rows=(ps.length?ps:all().map(p=>[p.id,{day:"",note:""}])).map(([id,s])=>{const p=by(id);return[p.n,CATS[p.c],s.day?"Jour "+s.day:"",mq(p),p.r||"",p.d,s.note,p.url||"",HOME].map(c).join(",")});
+ const data="\ufeff"+["Nom,Catégorie,Jour,Adresse,Note Tabelog,Description,Note,Lien,Carnet Japon",...rows].join("\r\n");
+ let ok=false;const dl=self.claude?.use?await claude.use("downloads").catch(()=>null):null;
+ if(dl)try{await dl.save({filename:"carnet-japon.csv",data});ok=true}catch{}
+ $("dlg-t").textContent=ok?"Fichier prêt":"Exporter pour My Maps";
+ $("dlg-b").innerHTML=`<p>${ps.length?ps.length+" lieux de ton itinéraire.":"Ton itinéraire est vide, alors toutes les adresses sont incluses."}</p>${ok?"":'<p>Le fichier n\'a pas été enregistré. Copie son contenu et colle-le dans un fichier nommé carnet-japon.csv.</p><button id="cc">Copier le contenu</button>'}<p>Sur un ordinateur, ouvre ${link("https://www.google.com/mymaps","Google My Maps")}, crée une carte, choisis Importer, puis la colonne Adresse pour l'emplacement et Nom pour le titre. La carte apparaît ensuite dans Google Maps sur ton cell, sous Enregistrés, puis Cartes.</p><button data-to="">Fermer</button>`;
+ $("dlg-b").onclick=e=>{if(e.target.id=="cc")copy(data);if(e.target.dataset.to==="")$("dlg").close()};$("dlg").showModal()}
+const copy=t=>navigator.clipboard.writeText(t).then(()=>toast("Copié"),()=>toast("La copie a été refusée par le navigateur."));
+function text(){return Array.from({length:trip().n},(_,i)=>i+1).map(d=>[d,stopsOf(d)]).filter(x=>x[1].length).map(([d,l])=>`Jour ${d}, ${cityOf(d)}\n`+l.map(({p,s})=>`- ${p.n} (${an(p)})${s.note?" : "+s.note:""}\n  ${gm(p)}`).join("\n")).join("\n\n")}
+function drawFound(){$("found").innerHTML=$("found2").innerHTML=found.map((r,i)=>`<article class="card"><h3>${esc(r.n)}</h3><span></span><p class="meta">${esc([r.ad,CATS[r.c]].join(", "))}</p><p>${esc(r.d)}</p>${r.w?`<p class="loc">${esc(r.w)}</p>`:""}<div class="acts"><button class="pri" data-keep="${i}" ${r.kept?"disabled":""}>${r.kept?"Gardé":"Garder"}</button>${link(gm({...r,a:"",cy:r.city}),"Google Maps")}${link(r.url,"Source")}</div></article>`).join("")}
+function addOwn(o){const id="own-"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);if(!put("own",id,o))return false;put("stops",id,{day:0,ord:Date.now(),note:""});toast("Ajouté dans « À placer »");return true}
+let busy=false;
+async function web(q,where,city,msg,btn,local){if(busy)return;
+ busy=true;btn.disabled=true;msg.textContent="Recherche en cours, souvent moins d'une minute…";
+ try{const sample=self.claude?.use?await claude.use("sample"):null;if(!sample||!(await sample.limits()).webSearch){msg.innerHTML="La recherche web n'est pas disponible ici. "+(local?"Utilise les liens Google Maps plus bas.":link("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q+" "+city+" Japan"),"Chercher dans Google Maps"));return}
+ const r=await sample.json(`Cherche sur le web des lieux réels et encore ouverts ${where}, Japon, pour cette demande : ${JSON.stringify(q)}. ${local?"Cherche en japonais. Retiens seulement des lieux appuyés par des gens de la place : blogue ou magazine japonais, commerçant, chef, habitué, ou excellente note Tabelog. Écarte les guides pour touristes étrangers, les listes d'influenceurs et les lieux connus surtout pour leur popularité sur Instagram ou TikTok. Pour les restaurants, cherche des maisons au savoir-faire reconnu, centrées sur le produit et la recette. Varie les catégories. ":"Privilégie les adresses locales peu touristiques, authentiques et de qualité, pas celles popularisées par les influenceurs. "}Pour un restaurant, cherche sa note Tabelog et n'indique une note que si tu l'as lue. Réponds seulement par un tableau JSON de 8 objets au plus : {"n":nom en caractères latins,"j":nom japonais,"c":une valeur parmi ${Object.keys(CATS).join("|")},"ad":quartier ou adresse,"d":description en français de 25 mots au plus avec la note Tabelog si trouvée,"w":qui le recommande et pourquoi en français en 20 mots au plus, vide si la source ne le dit pas,"url":page source https}. N'invente rien; retourne [] si tu ne trouves rien.`,{webSearch:true,modelTier:"default"});
+ found=(Array.isArray(r)?r:[]).filter(x=>x&&x.n).slice(0,8).map(x=>({n:String(x.n).slice(0,80),j:String(x.j||"").slice(0,80),c:CATS[x.c]?x.c:"resto",ad:String(x.ad||"").slice(0,160),d:String(x.d||"").slice(0,240),w:String(x.w||"").slice(0,200),url:/^https:\/\//.test(x.url)?String(x.url):"",city}));
+ msg.textContent=found.length?`${found.length} résultats trouvés par Claude. Vérifie-les avant d'y aller.`:"Aucun résultat fiable. Essaie d'autres mots.";drawFound()}
+ catch(x){msg.textContent=x?.code=="rate_limited"?"Limite atteinte. Réessaie plus tard.":x?.code=="not_granted"?"La recherche a besoin de ton autorisation pour fonctionner.":"La recherche a échoué. Réessaie."}
+ finally{busy=false;btn.disabled=false}}
+$("ask").onsubmit=e=>{e.preventDefault();const c=$("ask-city").value;web($("ask-q").value.trim(),"à "+c,c,$("ask-msg"),$("ask-go"),false)};
+$("local-go").onclick=()=>{const h=here();if(!h)return $("local-m").textContent="Choisis d'abord une position.";
+ const k=Object.keys(AREAS).sort((a,b)=>dist(h,{a})-dist(h,{a:b}))[0],far=dist(h,{a:k})>15,g=gouts(),love=Object.keys(CATS).filter(c=>wt(c)==2).map(c=>CATS[c]),no=Object.keys(CATS).filter(c=>!wt(c)).map(c=>CATS[c]);
+ web(g.t+(love.length?". Priorité : "+love.join(", "):"")+(no.length?". À exclure : "+no.join(", "):""),far?`près des coordonnées ${h.la.toFixed(2)}, ${h.lo.toFixed(2)}`:`à distance de marche du quartier ${AREAS[k][1]}, ${AREAS[k][0]}`,AREAS[k][0],$("local-m"),$("local-go"),true)};
+$("pos").onsubmit=e=>{e.preventDefault();if(watch!=null)stopLive("Suivi arrêté.");const t=$("pos-t").value.trim(),a=$("pos-a").value;$("pos-m").textContent="";
+ if(t){const p=parsePos(t);if(!p)return $("pos-m").textContent="Coordonnées japonaises introuvables. Les liens courts maps.app.goo.gl n'en contiennent pas : copie plutôt les coordonnées.";st.pos=p;$("pos-t").value=""}else if(a)st.pos={a};else return $("pos-m").textContent="Colle des coordonnées ou choisis un quartier.";draw()};
+$("pos-a").addEventListener("change",e=>{if(e.target.value){if(watch!=null)stopLive("Suivi arrêté.");st.pos={a:e.target.value};$("pos-m").textContent="";draw()}});
+$("near-r").addEventListener("change",e=>{st.rad=e.target.value;draw()});$("near-o").addEventListener("change",e=>{st.near0=e.target.value;draw()});
+$("taste-t").addEventListener("change",e=>put("trip","gouts",{...gouts(),t:e.target.value.trim()||DEF}));
+$("own").onsubmit=e=>{e.preventDefault();const u=$("own-url").value.trim();if(addOwn({n:$("own-n").value.trim(),c:$("own-c").value,city:$("own-city").value,ad:$("own-ad").value.trim(),url:u,d:$("own-d").value.trim()}))e.target.reset()};
+$("ask-city").innerHTML=$("own-city").innerHTML=CITIES.map(c=>`<option>${c}</option>`).join("");$("own-c").innerHTML=Object.entries(CATS).map(([k,t])=>`<option value="${k}">${t}</option>`).join("");
+document.addEventListener("click",e=>{const b=e.target.closest("button,[data-a]");if(!b)return;const x=b.dataset;
+ if(x.v)go(x.v);else if(x.go){if(x.go=="explorer"){st.city=cityOf(st.day);st.area=""}go(x.go)}
+ else if(x.c&&b.closest("#cities")){st.city=x.c;st.area="";shown=40;draw()}
+ else if(x.k){st.cats=st.cats.includes(x.k)?st.cats.filter(k=>k!=x.k):[...st.cats,x.k];shown=40;draw()}
+ else if(x.a){st.area=st.area==x.a?"":x.a;draw()}
+ else if(x.t){const g=gouts();put("trip","gouts",{...g,w:{...g.w,[x.t]:(wt(x.t)+1)%3}})}
+ else if(x.add)ask(x.add);else if(x.del)remove(x.del);else if(x.up)move(x.up,-1);else if(x.down)move(x.down,1);
+ else if(x.d){st.day=+x.d;draw()}
+ else if(x.keep){const r=found[x.keep],{kept,w,...o}=r;if(w)o.d=(o.d+" "+w).trim();if(addOwn(o)){r.kept=1;drawFound()}}
+ else if(b.id=="vibe"){st.vibe=!st.vibe;shown=40;draw()}else if(b.id=="plus"){shown+=40;draw()}else if(b.id=="compose")compose();else if(b.id=="near")near();else if(b.id=="csv")csv();
+ else if(b.id=="copy"){const t=text();t?copy(t):toast("Place d'abord un lieu dans une journée.")}
+ else if(b.id=="save-out")copy(JSON.stringify(D));else if(b.id=="save-in")pasteSave();
+ else if(b.id=="reset"){Object.assign(st,{cats:[],vibe:false,area:"",q:"",min:"0",bud:"0",wd:""});draw()}});
+$("map").addEventListener("keydown",e=>{const g=e.target.closest("[data-a]");if(g&&(e.key=="Enter"||e.key==" ")){e.preventDefault();st.area=st.area==g.dataset.a?"":g.dataset.a;draw()}});
+for(const[i,k]of[["f-area","area"],["f-min","min"],["f-bud","bud"],["f-day","wd"],["f-sort","sort"]])$(i).addEventListener("change",e=>{st[k]=e.target.value;draw()});
+$("f-q").addEventListener("input",e=>{st.q=e.target.value;draw()});
+$("itineraire").addEventListener("change",e=>{const t=trip(),el=e.target;
+ if(el.dataset.note){const id=el.dataset.note;put("stops",id,{...D.stops[id],note:el.value})}
+ else if(el.id=="t-start")put("trip","main",{...t,start:el.value});
+ else if(el.id=="t-n")put("trip","main",{...t,n:Math.max(1,Math.min(60,Math.round(+el.value)||14))});
+ else if(el.id=="t-city")put("trip","main",{...t,cities:{...t.cities,[st.day]:el.value}})});
+// Position en direct : seulement hors de claude.ai, qui bloque l'accès à la position
+let watch=null,last=0;
+if(!self.claude?.use&&navigator.geolocation&&isSecureContext)$("live-b").hidden=false;
+function stopLive(m){if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;$("live").textContent="Suivre ma position en direct";if(m)$("live-m").textContent=m}
+$("live").onclick=()=>{if(watch!=null){if(st.pos?.live)st.pos.live=0;stopLive("Suivi arrêté.");return draw()}
+ $("live").textContent="Arrêter le suivi";$("live-m").textContent="Recherche de ta position…";
+ watch=navigator.geolocation.watchPosition(g=>{const la=g.coords.latitude,lo=g.coords.longitude;
+  if(!(la>24&&la<46&&lo>122&&lo<146)){$("live-m").textContent="Tu n'es pas encore au Japon. Le suivi se mettra à jour à ton arrivée.";return}
+  const o=st.pos,d=o?.live?Math.hypot((la-o.la)*111,(lo-o.lo)*111*Math.cos(la*Math.PI/180)):9;
+  $("live-m").textContent=`Position à ${nf(Math.round(g.coords.accuracy))} m près, mise à jour à ${new Date().toLocaleTimeString("fr-CA",{hour:"2-digit",minute:"2-digit"})}. Elle reste sur cet appareil.`;
+  if(d<.04||(d<.5&&document.activeElement?.matches?.("input,select,textarea"))||$("dlg").open)return;
+  st.pos={la,lo,live:1};keepUI();if(st.v=="proche")draw()},
+  e=>{stopLive(e.code==1?"Accès à la position refusé. Autorise-le dans les réglages de ton navigateur.":"Position introuvable pour l'instant. Réessaie dehors.")},{enableHighAccuracy:true,maximumAge:10000,timeout:30000})};
+function pasteSave(){$("dlg-t").textContent="Coller une sauvegarde";
+ $("dlg-b").innerHTML='<p>Dans Carnet Japon sur claude.ai, ouvre Itinéraire et touche Copier ma sauvegarde. Colle-la ici. Elle remplace l\'itinéraire de cet appareil.</p><textarea id="save-t" rows="4" aria-label="Sauvegarde"></textarea><p id="save-m" class="warn" role="status"></p><button class="pri" id="save-go">Importer</button><button data-to="">Fermer</button>';
+ $("dlg-b").onclick=e=>{if(e.target.dataset.to==="")return $("dlg").close();if(e.target.id!="save-go")return;
+  try{const o=JSON.parse($("save-t").value);if(!o||typeof o.stops!="object"||typeof o.own!="object"||typeof o.trip!="object")throw 0;for(const c of["stops","own","trip"])D[c]=o[c];localStorage.setItem("cj-data",JSON.stringify(D));$("dlg").close();draw();toast("Itinéraire importé")}catch{$("save-m").textContent="Ce texte n'est pas une sauvegarde de Carnet Japon."}};$("dlg").showModal()}
+const ro=new ResizeObserver(()=>{if(st.v=="explorer")drawMap()});ro.observe($("map"));
+const route=()=>{const h=location.hash.slice(1);if(["explorer","proche","itineraire","recherche"].includes(h))st.v=h;draw()};
+addEventListener("hashchange",route);route();boot();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),I=['ask-q','ask-city','own-n','own-c','own-city','own-ad','own-url','own-d'];h?.snapshot(()=>Object.fromEntries(I.map(i=>[i,$(i).value])));h?.ready(d=>{for(const i of I)if(d?.[i])$(i).value=d[i]})</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>

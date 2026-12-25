@@ -1,0 +1,1 @@
+{"name": "Carnet Japon", "short_name": "Carnet Japon", "lang": "fr", "start_url": "./#proche", "scope": "./", "display": "standalone", "background_color": "#1e2c66", "theme_color": "#1e2c66", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
