@@ -27,7 +27,7 @@ header{background:var(--indigo);color:#fff;border-bottom:8px solid #fff;box-shad
 .top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:18px 10px}
 .resa{border-left:3px solid #ff5a4c;padding:4px 0 4px 12px;margin:12px 0}.resa a{display:inline-block;padding:6px 0}
 nav,.cities{display:flex;gap:4px;overflow-x:auto}
-nav button{font-size:15px!important;padding-inline:7px!important}.jp{font-size:15px;font-weight:400;color:var(--soft)}.loc{font-weight:700;font-size:15px;border-left:3px dashed var(--red);padding-left:10px}.links{display:flex;flex-wrap:wrap;gap:0 22px}.links a{padding-block:10px;font-weight:700}
+nav button{font-size:15px!important;padding-inline:5px!important}.jp{font-size:15px;font-weight:400;color:var(--soft)}.loc{font-weight:700;font-size:15px;border-left:3px dashed var(--red);padding-left:10px}.links{display:flex;flex-wrap:wrap;gap:0 22px}.links a{padding-block:10px;font-weight:700}
 nav button,.cities button{background:none;border:0;color:#fff;border-radius:0;padding:8px 10px;border-bottom:3px solid transparent;flex:none}
 nav [aria-pressed=true],.cities [aria-pressed=true]{border-color:#ff7a6e}
 .cities button{font-size:18px}
@@ -67,13 +67,18 @@ form{display:grid;gap:12px;max-width:720px}
 section+section{margin-top:40px}
 dialog{border:0;border-radius:10px;background:var(--bg);color:var(--ink);width:min(440px,calc(100vw - 32px));padding:20px;max-height:80vh;overflow:auto}
 dialog::backdrop{background:#0c1230b0}dialog div{display:grid;gap:8px;margin-top:14px}dialog button{text-align:left}
+#gmap{height:clamp(340px,calc(100dvh - 270px),900px);border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#eef0f8;color:#141c3f}
+#gmap button{min-height:0;border-radius:0;padding:0}#gmap .maplibregl-ctrl-group button{width:44px;height:44px}
+.moi{width:20px;height:20px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px #1a73e8,0 0 0 12px #1a73e833}
+#c-m:not(:empty){margin-bottom:8px}@media(max-width:480px){nav{gap:0}nav button{padding-inline:3px!important}}
+.mapbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.mapbar button{grid-column:1/-1}@media(min-width:700px){.mapbar{grid-template-columns:1fr 1fr auto;align-items:end}.mapbar button{grid-column:auto}}
 #toast{position:fixed;left:16px;right:16px;bottom:18px;margin:auto;width:fit-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;display:flex;gap:14px;align-items:center;z-index:5}
 #toast button{background:none;border:0;text-decoration:underline}
 </style>
 </head>
 <body>
 <header><div class="wrap">
- <div class="top"><h1>Carnet Japon</h1><nav aria-label="Vues" id="nav"><button data-v="explorer">Explorer</button><button data-v="proche">Près de moi</button><button data-v="itineraire">Itinéraire</button><button data-v="recherche">Recherche</button></nav></div>
+ <div class="top"><h1>Carnet Japon</h1><nav aria-label="Vues" id="nav"><button data-v="explorer">Explorer</button><button data-v="carte" id="nav-carte" hidden>Carte</button><button data-v="proche">Près de moi</button><button data-v="itineraire">Itinéraire</button><button data-v="recherche">Recherche</button></nav></div>
  <div id="maparea"><div class="cities" id="cities"></div>
  <svg id="map" role="group" aria-label="Quartiers et nombre d'adresses"></svg>
  <p class="mapnote" id="mapnote"></p></div>
@@ -93,6 +98,13 @@ dialog::backdrop{background:#0c1230b0}dialog div{display:grid;gap:8px;margin-top
  <div class="list" id="list"></div>
  <div class="more" id="more"></div>
 </div>
+<div id="carte" hidden>
+ <div class="mapbar"><label>Afficher<select id="c-f"></select></label><label>Aller à<select id="c-v"></select></label><button class="pri" id="c-live">Me suivre sur la carte</button></div>
+ <p id="c-m" role="status" class="meta"></p>
+ <div id="gmap" role="region" aria-label="Carte des rues et de tes adresses"></div>
+ <div class="list" id="c-s" style="margin-top:8px"></div>
+ <p class="meta" style="margin-top:12px">Point plein : adresse exacte, en rouge si elle est dans ton itinéraire. Cercle avec un nombre : adresses du quartier dont la position précise reste à confirmer dans Google Maps. Le fond de carte vient d'OpenFreeMap, qui reçoit la zone affichée.</p>
+</div>
 <div id="proche" hidden>
  <section><h2>Autour de quel endroit?</h2>
  <div id="live-b" hidden style="margin-top:12px"><button class="pri" id="live">Suivre ma position en direct</button><p id="live-m" role="status" class="meta" style="margin-top:8px">Ta position reste sur cet appareil.</p></div>
@@ -102,7 +114,7 @@ dialog::backdrop{background:#0c1230b0}dialog div{display:grid;gap:8px;margin-top
  <section style="margin-top:28px"><h2>Mes goûts</h2><p class="meta" style="margin-block:4px 10px">Touche une catégorie pour passer de j'aime à j'adore, puis à non merci. Pour les restaurants, l'ambiance compte d'abord : petites places de quartier, comptoirs, bars à vin et izakayas montent ; les tables très chères descendent. L'ambiance est déduite du type d'adresse et du prix.</p><div class="chips" id="tastes"></div>
  <label style="margin-top:12px;max-width:720px">En mots, pour la recherche web<input id="taste-t" maxlength="300"></label></section>
  <section style="margin-top:28px"><div class="bar"><h2 id="near-h"></h2><div class="bar"><label>Rayon<select id="near-r"><option value="1">1 km</option><option value="2">2 km</option><option value="4">4 km</option><option value="8">8 km</option></select></label><label>Jour<select id="near-o"><option value="1">Pas fermé aujourd'hui</option><option value="0">Tous les jours</option></select></label></div></div>
- <p class="meta">Distances à vol d'oiseau. Position exacte quand OpenStreetMap la connaît, sinon centre du quartier. © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs d'OpenStreetMap</a>.</p><div class="list" id="near-l"></div></section>
+ <p class="meta">Distances à vol d'oiseau. Position exacte quand elle est connue, sinon centre du quartier. © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs d'OpenStreetMap</a>.</p><div class="list" id="near-l"></div></section>
  <section style="margin-top:28px"><h2>Demander aux sources locales</h2><p style="margin-block:6px 12px">Claude cherche en japonais, dans les blogues, les magazines et Tabelog, des adresses proches qui collent à tes goûts.</p><button class="pri" id="local-go">Chercher des avis de locaux</button><p id="local-m" role="status" style="margin-block:12px"></p><div class="list" id="found2"></div></section>
  <section class="more"><h3>Avec ta position en direct</h3><p>Ces recherches en japonais s'ouvrent dans Google Maps, qui utilise la position de ton cell.</p><div class="links" id="jp"></div></section>
 </div>
@@ -138,6 +150,7 @@ const MAPSQ={jeans:"selvedge denim shop",couteau:"kitchen knife shop",vintage:"d
 let st={v:"explorer",city:"Tokyo",cats:[],area:"",q:"",min:"0",bud:"0",wd:"",sort:"pour",day:1};
 try{Object.assign(st,JSON.parse(localStorage.getItem("cj-ui")||"{}"))}catch{}
 if(!st.v2){st.v2=1;st.sort="pour"}
+const MAP=!self.claude?.use;$("nav-carte").hidden=!MAP;if(!MAP&&st.v=="carte")st.v="explorer";
 const D={stops:{},own:{},trip:{}}; let db=null, mode="wait", found=[], shown=40;
 const keepUI=()=>{try{localStorage.setItem("cj-ui",JSON.stringify(st))}catch{}};
 const trip=()=>({start:"",n:14,cities:{},...(D.trip.main||{})});
@@ -151,7 +164,7 @@ const cy=p=>p.a?AREAS[p.a][0]:p.cy, an=p=>p.a?AREAS[p.a][1]:(p.ad||p.cy);
 const mq=p=>[p.j||p.n,p.ad||(p.a?AREAS[p.a][1]:""),cy(p),"Japan"].filter(Boolean).join(", ");
 const gm=p=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mq(p));
 const dir=(a,b)=>"https://www.google.com/maps/dir/?api=1&travelmode=transit&origin="+encodeURIComponent(mq(a))+"&destination="+encodeURIComponent(mq(b));
-const km=(p,q)=>{if(!p.a||!q.a)return null;const[,,a,b]=AREAS[p.a],[,,c,d]=AREAS[q.a];return Math.hypot((a-c)*111,(b-d)*111*Math.cos(a*Math.PI/180))};
+const km=(p,q)=>{if(!p.a||!q.a)return null;const[a,b]=p.xy||AREAS[p.a].slice(2),[c,d]=q.xy||AREAS[q.a].slice(2);return Math.hypot((a-c)*111,(b-d)*111*Math.cos(a*Math.PI/180))};
 const DEF="Restaurants authentiques et discrets, produits et recettes de qualité, reconnus par les Japonais, pas les adresses popularisées par les influenceurs. Ambiance de quartier décontractée et conviviale : comptoir, bar à vin, petits plats. Jeans japonais, couteaux, vêtements vintage haut de gamme, montres vintage Omega, Cartier et Seiko, microbrands horlogers comme Unimatic, microbrasseries, bars à saké, musées et parcs";
 const gouts=()=>({w:{},t:DEF,...(D.trip.gouts||{})}), LV=["non merci","j'aime","j'adore"], wt=k=>gouts().w[k]??1;
 // Le vibe d'abord : petites places de quartier et savoir-faire montent, tables très chères descendent
@@ -190,7 +203,7 @@ function card(p){const s=D.stops[p.id],src=p.own?null:SRC[p.s];
  const inf=[p.ad&&p.a?p.ad:"",p.h,p.f.length?"Fermé "+p.f.map(x=>JOURS[x]).join(", "):""].filter(Boolean).join(". ");
  return `<article class="card"><h3>${esc(p.n)}${p.j&&p.j!=p.n?` <span class="jp">${esc(p.j)}</span>`:""}</h3>${p.r?`<div class="rate">${nf(p.r,2)}<small>${p.v?nf(p.v)+" avis":"Tabelog"}</small></div>`:"<span></span>"}
  <p class="meta">${esc(bits.join(", "))}</p><p>${esc(p.d)}</p>${p.vb?`<p><b>${esc(p.vb)}</b></p>`:""}${p.w?`<p class="loc">${esc(p.w)}</p>`:""}${inf?`<p class="meta">${esc(inf)}</p>`:""}
- <div class="acts"><button data-add="${esc(p.id)}" ${s?"":'class="pri"'}>${s?(s.day?"Jour "+s.day:"À placer"):"Ajouter"}</button>${link(gm(p),"Google Maps")}${p.own?link(p.url,"Site"):p.url?link(p.url,"Tabelog"):""}${src&&p.s!="tb"?(src[1]?link(src[1],"Source : "+esc(src[0])):`<span class="meta">${esc(src[0])}</span>`):""}</div></article>`}
+ <div class="acts"><button data-add="${esc(p.id)}" ${s?"":'class="pri"'}>${s?(s.day?"Jour "+s.day:"À placer"):"Ajouter"}</button>${MAP&&p.a&&st.v!="carte"?`<button data-m="${esc(p.id)}">Carte</button>`:""}${link(gm(p),"Google Maps")}${p.own?link(p.url,"Site"):p.url?link(p.url,"Tabelog"):""}${src&&p.s!="tb"?(src[1]?link(src[1],"Source : "+esc(src[0])):`<span class="meta">${esc(src[0])}</span>`):""}</div></article>`}
 function match(p,skipArea){const q=st.q.trim().toLowerCase();return cy(p)==st.city&&(!st.vibe||p.vq)&&(!st.cats.length||st.cats.includes(p.c))&&(skipArea||!st.area||p.a==st.area)&&(!+st.min||p.r>=+st.min)&&(!+st.bud||(p.lo&&p.lo<+st.bud))&&(st.wd===""||!p.f.includes(+st.wd))&&(!q||[p.n,p.j||"",p.d,an(p),p.ad,CATS[p.c]].join(" ").toLowerCase().includes(q))}
 function drawMap(){
  const svg=$("map"),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
@@ -251,7 +264,7 @@ function drawPlan(){
  const row=({p,s},i,L,plan)=>{const shut=plan&&closed(p,dt),nx=plan&&L[i+1]?.p,k=nx&&km(p,nx);
  return`<li class="stop"><h3>${esc(p.n)}</h3><p class="meta">${esc([an(p),CATS[p.c],p.h].filter(Boolean).join(", "))}</p>${shut?`<p class="warn">Fermé ce jour-là</p>`:""}
  ${plan?`<label>Note<textarea rows="1" id="note-${esc(p.id)}" data-note="${esc(p.id)}" maxlength="500" placeholder="Réservation, heure…">${esc(s.note)}</textarea></label>`:""}
- <div class="acts">${plan?`<button data-up="${esc(p.id)}" aria-label="Monter ${esc(p.n)}" ${i?"":"disabled"}>↑</button><button data-down="${esc(p.id)}" aria-label="Descendre ${esc(p.n)}" ${L[i+1]?"":"disabled"}>↓</button>`:""}<button data-add="${esc(p.id)}">${plan?"Déplacer":"Placer"}</button><button data-del="${esc(p.id)}">Retirer</button>${link(gm(p),"Google Maps")}</div></li>${nx?`<li class="leg">${k==null?"":k<.05?"Même quartier. ":`Environ ${nf(k,1)} km à vol d'oiseau. `}${link(dir(p,nx),"Trajet dans Google Maps")}</li>`:""}`};
+ <div class="acts">${plan?`<button data-up="${esc(p.id)}" aria-label="Monter ${esc(p.n)}" ${i?"":"disabled"}>↑</button><button data-down="${esc(p.id)}" aria-label="Descendre ${esc(p.n)}" ${L[i+1]?"":"disabled"}>↓</button>`:""}<button data-add="${esc(p.id)}">${plan?"Déplacer":"Placer"}</button><button data-del="${esc(p.id)}">Retirer</button>${MAP&&p.a?`<button data-m="${esc(p.id)}">Carte</button>`:""}${link(gm(p),"Google Maps")}</div></li>${nx?`<li class="leg">${k==null?"":k<.05?"Même quartier. ":`Environ ${nf(k,1)} km à vol d'oiseau. `}${link(dir(p,nx),"Trajet dans Google Maps")}</li>`:""}`};
  $("itineraire").innerHTML=`<h2>Mon itinéraire</h2>
  <div class="trip"><label>Date d'arrivée<input type="date" id="t-start" value="${esc(t.start)}"></label><label>Nombre de jours<input type="number" id="t-n" min="1" max="60" value="${n}"></label><button id="csv">Exporter pour My Maps</button><button id="copy">Copier l'itinéraire</button>${mode=="db"?'<button id="save-out">Copier ma sauvegarde</button>':mode=="local"?'<button id="save-in">Coller une sauvegarde</button>':""}</div>
  <div class="strip">${Array.from({length:n},(_,i)=>{const x=dateOf(i+1),c=stopsOf(i+1).length;return`<button data-d="${i+1}" aria-pressed="${i+1==d}">${x?x.toLocaleDateString("fr-CA",{weekday:"short",day:"numeric",month:"short"}):"Jour "+(i+1)}<small>${cityOf(i+1)}${c?", "+c:""}</small></button>`}).join("")}</div>
@@ -262,10 +275,10 @@ function drawPlan(){
  <section style="margin-top:0"><h2>À placer</h2>${un.length+lost.length?`<ul class="stops">${[...un,...lost].map((x,i,L)=>row(x,i,L,0)).join("")}</ul>`:'<p style="margin-top:10px">Les adresses gardées sans jour précis apparaîtront ici.</p>'}</section></div>`;
  const sp=document.querySelector(".strip"),ab=sp.querySelector("[aria-pressed=true]");if(ab)sp.scrollLeft=ab.offsetLeft-sp.offsetLeft-70}
 function draw(){
- for(const v of["explorer","proche","itineraire","recherche"])$(v).hidden=v!=st.v;
+ for(const v of["explorer","carte","proche","itineraire","recherche"])$(v).hidden=v!=st.v;
  $("maparea").hidden=st.v!="explorer";
  $("nav").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==st.v));
- st.v=="explorer"?drawExplorer():st.v=="proche"?drawNear():st.v=="itineraire"?drawPlan():drawFound(); keepUI()}
+ st.v=="explorer"?drawExplorer():st.v=="proche"?drawNear():st.v=="carte"?drawCarte():st.v=="itineraire"?drawPlan():drawFound(); keepUI()}
 function go(v){st.v=v;history.replaceState?.(null,"","#"+v);draw();scrollTo(0,0)}
 function ask(id){const p=by(id);if(!p)return;const s=D.stops[id];$("dlg-t").textContent=p.n;
  $("dlg-b").innerHTML=`<button data-to="0">À placer plus tard</button>`+Array.from({length:trip().n},(_,i)=>i+1).sort((a,b)=>(cityOf(b)==cy(p))-(cityOf(a)==cy(p))||a-b).map(d=>{const x=dateOf(d),c=closed(p,x);return`<button data-to="${d}">Jour ${d}, ${cityOf(d)}${x?", "+x.toLocaleDateString("fr-CA",{weekday:"short",day:"numeric",month:"short"}):""}${c?' <span class="warn">fermé</span>':""}</button>`}).join("")+(s?'<button data-to="x">Retirer</button>':"")+'<button data-to="">Fermer</button>';
@@ -320,7 +333,7 @@ $("taste-t").addEventListener("change",e=>put("trip","gouts",{...gouts(),t:e.tar
 $("own").onsubmit=e=>{e.preventDefault();const u=$("own-url").value.trim();if(addOwn({n:$("own-n").value.trim(),c:$("own-c").value,city:$("own-city").value,ad:$("own-ad").value.trim(),url:u,d:$("own-d").value.trim()}))e.target.reset()};
 $("ask-city").innerHTML=$("own-city").innerHTML=CITIES.map(c=>`<option>${c}</option>`).join("");$("own-c").innerHTML=Object.entries(CATS).map(([k,t])=>`<option value="${k}">${t}</option>`).join("");
 document.addEventListener("click",e=>{const b=e.target.closest("button,[data-a]");if(!b)return;const x=b.dataset;
- if(x.v)go(x.v);else if(x.go){if(x.go=="explorer"){st.city=cityOf(st.day);st.area=""}go(x.go)}
+ if(x.m)voir(x.m);else if(x.v)go(x.v);else if(x.go){if(x.go=="explorer"){st.city=cityOf(st.day);st.area=""}go(x.go)}
  else if(x.c&&b.closest("#cities")){st.city=x.c;st.area="";shown=40;draw()}
  else if(x.k){st.cats=st.cats.includes(x.k)?st.cats.filter(k=>k!=x.k):[...st.cats,x.k];shown=40;draw()}
  else if(x.a){st.area=st.area==x.a?"":x.a;draw()}
@@ -348,7 +361,7 @@ $("live").onclick=()=>{if(watch!=null){if(st.pos?.live)st.pos.live=0;stopLive("S
  $("live").textContent="Arrêter le suivi";$("live-m").textContent="Recherche de ta position…";
  watch=navigator.geolocation.watchPosition(g=>{const la=g.coords.latitude,lo=g.coords.longitude;
   if(!(la>24&&la<46&&lo>122&&lo<146)){$("live-m").textContent="Tu n'es pas encore au Japon. Le suivi se mettra à jour à ton arrivée.";return}
-  const o=st.pos,d=o?.live?Math.hypot((la-o.la)*111,(lo-o.lo)*111*Math.cos(la*Math.PI/180)):9;
+  moi(la,lo);const o=st.pos,d=o?.live?Math.hypot((la-o.la)*111,(lo-o.lo)*111*Math.cos(la*Math.PI/180)):9;
   $("live-m").textContent=`Position à ${nf(Math.round(g.coords.accuracy))} m près, mise à jour à ${new Date().toLocaleTimeString("fr-CA",{hour:"2-digit",minute:"2-digit"})}. Elle reste sur cet appareil.`;
   if(d<.04||(d<.5&&document.activeElement?.matches?.("input,select,textarea"))||$("dlg").open)return;
   st.pos={la,lo,live:1};keepUI();if(st.v=="proche")draw()},
@@ -357,8 +370,53 @@ function pasteSave(){$("dlg-t").textContent="Coller une sauvegarde";
  $("dlg-b").innerHTML='<p>Dans Carnet Japon sur claude.ai, ouvre Itinéraire et touche Copier ma sauvegarde. Colle-la ici. Elle remplace l\'itinéraire de cet appareil.</p><textarea id="save-t" rows="4" aria-label="Sauvegarde"></textarea><p id="save-m" class="warn" role="status"></p><button class="pri" id="save-go">Importer</button><button data-to="">Fermer</button>';
  $("dlg-b").onclick=e=>{if(e.target.dataset.to==="")return $("dlg").close();if(e.target.id!="save-go")return;
   try{const o=JSON.parse($("save-t").value);if(!o||typeof o.stops!="object"||typeof o.own!="object"||typeof o.trip!="object")throw 0;for(const c of["stops","own","trip"])D[c]=o[c];localStorage.setItem("cj-data",JSON.stringify(D));$("dlg").close();draw();toast("Itinéraire importé")}catch{$("save-m").textContent="Ce texte n'est pas une sauvegarde de Carnet Japon."}};$("dlg").showModal()}
+// Carte des rues : MapLibre et OpenFreeMap, chargés à la première ouverture. claude.ai bloque ces fonds de carte
+let map=null,ready=false,me=null,suivre=false,sel=[],chargement=null;
+const LIB="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl";
+function lib(){return chargement??=new Promise((ok,no)=>{
+ const l=Object.assign(document.createElement("link"),{rel:"stylesheet",href:LIB+".css",crossOrigin:"anonymous",integrity:"sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK"});
+ const j=Object.assign(document.createElement("script"),{src:LIB+".js",crossOrigin:"anonymous",integrity:"sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF",onload:ok,onerror:()=>{chargement=null;j.remove();no()}});document.head.append(l,j)})}
+const pt=p=>p.xy||(p.a?AREAS[p.a].slice(2):null);
+function lieux(){const f=st.cf||"tout",d=f[0]=="j"&&/^j\d+$/.test(f)?+f.slice(1):0;
+ return all().filter(p=>p.a&&(f=="tout"||(f=="plan"?D.stops[p.id]?.day>0:d?D.stops[p.id]?.day==d:p.c==f)))}
+function geo(){const F=[],Q={},P=(c,p)=>({type:"Feature",geometry:{type:"Point",coordinates:[c[1],c[0]]},properties:p});
+ for(const p of lieux())if(p.xy)F.push(P(p.xy,{ids:p.id,n:p.n,k:D.stops[p.id]?.day?1:0}));else(Q[p.a]??=[]).push(p.id);
+ for(const a in Q)F.push(P(AREAS[a].slice(2),{ids:Q[a].join(" "),n:String(Q[a].length),z:1,k:Q[a].some(i=>D.stops[i]?.day)?1:0}));
+ return{type:"FeatureCollection",features:F}}
+function moi(la,lo){if(!map)return;if(!me)me=new maplibregl.Marker({element:Object.assign(document.createElement("div"),{className:"moi",title:"Ta position"})}).setLngLat([lo,la]).addTo(map);else me.setLngLat([lo,la]);
+ if(suivre)map.easeTo({center:[lo,la],zoom:Math.max(map.getZoom(),16)})}
+function fiches(){$("c-s").innerHTML=sel.map(by).filter(Boolean).map(p=>card(p).replace('<div class="acts">',(p.xy?"":'<p class="warn">Position précise à confirmer dans Google Maps</p>')+'<div class="acts">')).join("")}
+function cadre(){const c=lieux().map(pt);if(!c.length)return toast("Aucune adresse à afficher ici.");suivre=false;const b=new maplibregl.LngLatBounds();c.forEach(x=>b.extend([x[1],x[0]]));map.fitBounds(b,{padding:55,maxZoom:16})}
+async function drawCarte(){
+ const o=(v,t)=>`<option value="${v}">${esc(t)}</option>`,jours=Array.from({length:trip().n},(_,i)=>i+1).filter(d=>stopsOf(d).length);
+ $("c-f").innerHTML=o("tout","Toutes les adresses")+(jours.length?`<optgroup label="Mon itinéraire">${o("plan","Tous les jours")}${jours.map(d=>o("j"+d,`Jour ${d}, ${cityOf(d)}`)).join("")}</optgroup>`:"")+`<optgroup label="Catégories">${Object.entries(CATS).map(([k,t])=>o(k,t)).join("")}</optgroup>`;
+ $("c-f").value=st.cf||"tout";if(!$("c-f").value){st.cf="tout";$("c-f").value="tout"}
+ $("c-v").innerHTML=o("","Choisir")+CITIES.map(c=>`<optgroup label="${c}">${Object.entries(AREAS).filter(a=>a[1][0]==c).sort((a,b)=>a[1][1].localeCompare(b[1][1])).map(([k,a])=>o(k,a[1])).join("")}</optgroup>`).join("");
+ fiches();
+ if(!map){$("c-m").textContent="Chargement de la carte…";try{await lib()}catch{return $("c-m").textContent="La carte n'a pas pu se charger. Vérifie ta connexion, puis rouvre Carte."}
+  if(map||st.v!="carte")return;const h=here(),c=h?[h.lo,h.la]:[139.7016,35.659];
+  try{map=new maplibregl.Map({container:"gmap",style:"https://tiles.openfreemap.org/styles/liberty",center:c,zoom:15.5,attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false})}catch{return $("c-m").textContent="Ce navigateur ne peut pas afficher la carte."}
+  map.touchZoomRotate.disableRotation();map.addControl(new maplibregl.NavigationControl({showCompass:false}));if(st.pos?.live&&watch!=null)moi(st.pos.la,st.pos.lo);
+  map.on("dragstart",()=>suivre=false);
+  map.on("load",()=>{if(map.getLayer("building-3d"))map.setLayoutProperty("building-3d","visibility","none");if(map.getLayer("building"))map.setLayerZoomRange("building",13,24);
+   for(const l of["highway-name-path","highway-name-minor","highway-name-major"])if(map.getLayer(l)){map.setLayerZoomRange(l,13,24);map.setLayoutProperty(l,"text-size",["interpolate",["linear"],["zoom"],13,11,16,14,18,16]);map.setPaintProperty(l,"text-color","#26304f");map.setPaintProperty(l,"text-halo-color","#fff");map.setPaintProperty(l,"text-halo-width",1.8)}
+   map.addSource("lieux",{type:"geojson",data:geo()});const col=["case",["==",["get","k"],1],"#c9261c","#1e2c66"];
+   map.addLayer({id:"l-q",type:"circle",source:"lieux",filter:["has","z"],paint:{"circle-radius":14,"circle-color":"#fff","circle-stroke-color":col,"circle-stroke-width":2.5}});
+   map.addLayer({id:"l-n",type:"symbol",source:"lieux",filter:["has","z"],layout:{"text-field":["get","n"],"text-font":["Noto Sans Bold"],"text-size":13,"text-allow-overlap":true},paint:{"text-color":col}});
+   map.addLayer({id:"l-p",type:"circle",source:"lieux",filter:["!",["has","z"]],paint:{"circle-radius":8,"circle-color":col,"circle-stroke-color":"#fff","circle-stroke-width":2.5}});
+   map.addLayer({id:"l-t",type:"symbol",source:"lieux",filter:["!",["has","z"]],minzoom:13,layout:{"text-field":["get","n"],"text-font":["Noto Sans Bold"],"text-size":13,"text-anchor":"top","text-offset":[0,.8],"text-max-width":9},paint:{"text-color":col,"text-halo-color":"#fff","text-halo-width":2}});
+   ready=true;$("c-m").textContent=watch==null?"":$("live-m").textContent;if(sel.length)centre(sel[0]);else if(!suivre&&/^(plan|j\d+)$/.test(st.cf||""))cadre()});
+  map.on("click",e=>{if(!ready)return;const{x,y}=e.point,f=map.queryRenderedFeatures([[x-12,y-12],[x+12,y+12]],{layers:["l-p","l-q"]});sel=[...new Set(f.flatMap(q=>q.properties.ids.split(" ")))];fiches();if(sel.length)$("c-s").scrollIntoView({behavior:"smooth",block:"nearest"})});
+  return}
+ map.resize();if(ready)map.getSource("lieux").setData(geo())}
+function centre(id){const c=pt(by(id)||{});if(c&&map){suivre=false;map.jumpTo({center:[c[1],c[0]],zoom:16.5})}}
+function voir(id){st.cf="tout";sel=[id];go("carte");if(ready)centre(id)}
+$("c-f").addEventListener("change",e=>{st.cf=e.target.value;sel=[];drawCarte();keepUI();if(ready&&st.cf!="tout"&&(st.cf=="plan"||/^j\d/.test(st.cf)))cadre()});
+$("c-v").addEventListener("change",e=>{const a=AREAS[e.target.value];if(a&&map){suivre=false;map.jumpTo({center:[a[3],a[2]],zoom:15.5})}});
+$("c-live").onclick=()=>{suivre=true;if(watch==null)$("live").click();else if(me)map?.easeTo({center:me.getLngLat(),zoom:16.5})};
+if(MAP&&!$("live-b").hidden)new MutationObserver(()=>{$("c-m").textContent=$("live-m").textContent;$("c-live").textContent=watch==null?"Me suivre sur la carte":"Recentrer sur moi"}).observe($("live-m"),{childList:true,characterData:true,subtree:true});else $("c-live").hidden=true;
 const ro=new ResizeObserver(()=>{if(st.v=="explorer")drawMap()});ro.observe($("map"));
-const route=()=>{const h=location.hash.slice(1);if(["explorer","proche","itineraire","recherche"].includes(h))st.v=h;draw()};
+const route=()=>{const h=location.hash.slice(1);if(["explorer","proche","itineraire","recherche"].includes(h)||(h=="carte"&&MAP))st.v=h;draw()};
 addEventListener("hashchange",route);route();boot();
 }
 </script>
